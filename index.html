@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VectorCraft Studio - Premium SVG Converter</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        /* --- CSS VARIABLES FOR PREMIUM THEME --- */
+        :root {
+            --bg-base: #051119;
+            --primary: #33a1dd;
+            --primary-hover: #278fc7;
+            --primary-glow: rgba(51, 161, 221, 0.4);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: rgba(255,255,255,0.6);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background-color: var(--bg-base);
+            background-image: radial-gradient(circle at 50% -20%, #175d85 0%, #051119 70%);
+            background-attachment: fixed;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            color: var(--text-main);
+            position: relative;
+            padding-bottom: 80px;
+        }
+
+        /* --- PAGE HEADER --- */
+        .page-header {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            z-index: 10;
+            animation: fadeDown 0.8s ease-out forwards;
+        }
+        .page-header img {
+            height: 65px;
+            margin-right: 15px;
+            object-fit: contain;
+            filter: drop-shadow(0 5px 15px var(--primary-glow));
+        }
+        .page-header-text h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+        .page-header-text p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        @keyframes fadeDown { 
+            from { opacity: 0; transform: translateY(-20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* --- GLASSMORPHISM CONTAINER (WITH ASPECT RATIO) --- */
+        .box-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255,255,255,0.02);
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16 / 9; /* DESKTOP 16:9 AR */
+            display: flex;
+            gap: 30px;
+            padding: 30px;
+            overflow: hidden; 
+            animation: fadeUp 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeUp { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* --- LAYOUT: Form (Left) & Preview (Right) --- */
+        .form-section { 
+            flex: 1; 
+            padding-right: 15px; 
+            height: 100%; 
+            overflow-y: auto; 
+        }
+        
+        .preview-section { 
+            flex: 1.2; 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            background: rgba(0, 0, 0, 0.3); 
+            border-radius: 16px; 
+            padding: 20px; 
+            border: 1px dashed rgba(255, 255, 255, 0.15); 
+            position: relative; 
+            height: 100%; 
+        }
+
+        /* Custom Scrollbar */
+        .form-section::-webkit-scrollbar { width: 6px; }
+        .form-section::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); border-radius: 10px; }
+        .form-section::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        .form-section::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
+
+        .nav-header { 
+            border-bottom: 1px solid var(--glass-border); 
+            padding-bottom: 15px; 
+            margin-bottom: 25px; 
+        }
+        .nav-header h2 { font-size: 20px; font-weight: 600; color: #fff; }
+
+        /* --- DRAG & DROP ZONE --- */
+        .drop-zone {
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(51, 161, 221, 0.05);
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+        }
+        .drop-zone:hover { background: rgba(51, 161, 221, 0.1); }
+        .drop-zone h4 { color: #fff; margin-bottom: 5px; font-weight: 500; }
+        .drop-zone span { color: var(--primary); font-weight: 600; }
+
+        /* --- FORM GRID & INPUTS --- */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding-bottom: 20px;}
+        .form-group { margin-bottom: 5px; }
+        .full-width { grid-column: span 2; }
+        
+        .form-group label { 
+            display: block; margin-bottom: 8px; font-weight: 500; 
+            color: rgba(255,255,255,0.8); font-size: 13px; 
+        }
+        
+        .form-group input, .form-group select { 
+            width: 100%; padding: 12px; background: rgba(0,0,0,0.2); 
+            border: 1px solid var(--glass-border); border-radius: 8px; 
+            font-size: 13px; color: #fff; outline: none; transition: 0.3s; 
+        }
+        .form-group input:focus, .form-group select:focus { 
+            border-color: var(--primary); background: rgba(0,0,0,0.4); 
+            box-shadow: 0 0 0 3px var(--primary-glow); 
+        }
+        option { background-color: #0a2e40; color: #fff; }
+        
+        .checkbox-group {
+            display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.8);
+            background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; border: 1px solid var(--glass-border);
+        }
+        .checkbox-group input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+
+        .form-grid h3 { 
+            color: #ffffff; border-bottom: 1px solid var(--glass-border); 
+            padding-bottom: 10px; margin-top: 15px; font-weight: 500; font-size: 16px; grid-column: span 2;
+        }
+
+        /* --- BUTTONS --- */
+        .buttons { margin-top: 25px; display: flex; gap: 15px; grid-column: span 2; }
+        .buttons button, .buttons a { 
+            flex: 1; padding: 14px; border: none; border-radius: 10px; 
+            cursor: pointer; font-weight: 600; font-size: 14px; color: white; 
+            text-align: center; text-decoration: none; transition: 0.3s; 
+        }
+        .btn-reset { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); } 
+        .btn-reset:hover { background: rgba(255,255,255,0.2); }
+        .btn-download { background-color: var(--primary); box-shadow: 0 4px 15px var(--primary-glow); } 
+        .btn-download:hover { background-color: var(--primary-hover); transform: translateY(-2px); }
+
+        /* --- PREVIEW BOX --- */
+        .preview-wrapper {
+            width: 100%; height: 100%;
+            background: repeating-conic-gradient(rgba(255,255,255,0.05) 0% 25%, transparent 0% 50%) 50% / 20px 20px;
+            border-radius: 12px;
+            display: flex; justify-content: center; align-items: center;
+            overflow: auto;
+            padding: 20px;
+            border: 1px solid var(--glass-border);
+        }
+        #imagePreview { max-width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border-radius: 4px; display: none; }
+        .preview-placeholder { color: var(--text-muted); font-size: 14px; text-align: center; }
+        
+        #workspaceArea { display: none; }
+
+        /* --- PAGE FOOTER --- */
+        .page-footer {
+            position: absolute; 
+            bottom: 20px; 
+            left: 0; 
+            width: 100%; 
+            text-align: center;
+            color: rgba(255, 255, 255, 0.4); 
+            font-size: 12px; 
+            line-height: 1.6; 
+            z-index: 5; 
+            letter-spacing: 0.5px;
+        }
+        .page-footer .creator-name { color: var(--primary); font-weight: 600; }
+
+        /* --- MOBILE RESPONSIVE (3:4 AR) --- */
+        @media screen and (max-width: 900px) {
+            .box-container { 
+                flex-direction: column; 
+                aspect-ratio: 3 / 4; /* MOBILE 3:4 AR */
+                gap: 15px;
+                padding: 20px;
+            }
+            .form-section {
+                height: 50%; 
+                padding-right: 0;
+            }
+            .preview-section {
+                height: 50%; 
+                padding: 15px;
+            }
+            .page-header { justify-content: center; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER START (Custom SVG Logo & New Heading) -->
+    <div class="page-header">
+        <img src="data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22%2333a1dd%22%3E%3Cpath%20d%3D%22M19%203H5c-1.1%200-2%20.9-2%202v14c0%201.1.9%202%202%202h14c1.1%200%202-.9%202-2V5c0-1.1-.9-2-2-2zm-5%2014H7l3-4%202%203%203-4%204%205h-5z%22%2F%3E%3C%2Fsvg%3E" alt="VectorCraft Logo">
+        <div class="page-header-text">
+            <h1>VectorCraft Studio</h1>
+            <p>Advanced SVG to Image Converter</p>
+        </div>
+    </div>
+    <!-- HEADER END -->
+
+    <!-- MAIN CONTAINER -->
+    <div class="box-container">
+        
+        <!-- Left Side: Controls -->
+        <div class="form-section">
+            <div class="nav-header">
+                <h2>Vector Processing Engine</h2>
+            </div>
+
+            <!-- Upload Area -->
+            <div class="drop-zone" id="dropZone">
+                <h4>📂 Upload Vector File</h4>
+                <p style="font-size: 12px; color: var(--text-muted);">Drag & Drop your SVG here or <span>Click to Browse</span></p>
+                <input type="file" id="fileInput" accept=".svg" style="display: none;">
+            </div>
+
+            <!-- Workspace Settings -->
+            <div id="workspaceArea">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Export Format</label>
+                        <select id="formatSelect">
+                            <option value="image/png">PNG (Transparent Layer)</option>
+                            <option value="image/jpeg">JPEG (Solid Background)</option>
+                            <option value="image/webp">WebP (Next-Gen Format)</option>
+                        </select>
+                    </div>
+
+                    <h3>Dimension Settings</h3>
+                    <div class="form-group"><label>Width (px)</label><input type="number" id="widthInput" min="1"></div>
+                    <div class="form-group"><label>Height (px)</label><input type="number" id="heightInput" min="1"></div>
+                    
+                    <div class="form-group full-width">
+                        <label>Scale Multiplier (Keep Crisp Quality)</label>
+                        <select id="scaleSelect">
+                            <option value="1">1x (Original Size)</option>
+                            <option value="2">2x (High Res)</option>
+                            <option value="4">4x (Ultra HD)</option>
+                        </select>
+                    </div>
+
+                    <h3>Visual Settings</h3>
+                    <div class="form-group">
+                        <label>Background Color</label>
+                        <input type="color" id="bgColor" value="#ffffff" style="padding: 5px; height: 42px;">
+                    </div>
+                    <div class="form-group">
+                        <label>Transparency</label>
+                        <label class="checkbox-group">
+                            <input type="checkbox" id="transparentBg" checked> Allow Transparent Bg
+                        </label>
+                    </div>
+                    
+                    <div class="form-group"><label>Padding Space (px)</label><input type="number" id="paddingInput" value="0" min="0"></div>
+                    
+                    <div class="form-group full-width">
+                        <label>Export File Name</label>
+                        <input type="text" id="fileName" value="converted-image">
+                    </div>
+
+                    <div class="buttons">
+                        <button class="btn-reset" id="resetBtn">✖ Close File</button>
+                        <a id="downloadBtn" class="btn-download">⬇️ Download Image</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Live Preview -->
+        <div class="preview-section">
+            <h3 style="position: absolute; top: 15px; left: 20px; font-size: 14px; font-weight: 500; color: var(--text-muted); text-transform: uppercase;">Live Preview Canvas</h3>
+            <div class="preview-wrapper">
+                <div class="preview-placeholder" id="previewPlaceholder">
+                    <span style="font-size: 40px; display: block; margin-bottom: 10px;">🖼️</span>
+                    Upload an SVG file to see the live rendering here.
+                </div>
+                <img id="imagePreview" alt="PNG Preview">
+            </div>
+        </div>
+    </div>
+    <!-- MAIN CONTAINER END -->
+
+    <!-- FOOTER START -->
+    <div class="page-footer">
+        Portal Developed by <span class="creator-name">GOURAB LAYAK</span><br>
+        Nexus Infotech Private Limited, Asansol, WB
+    </div>
+    <!-- FOOTER END -->
+
+    <script>
+        // DOM Elements
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const workspaceArea = document.getElementById('workspaceArea');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewPlaceholder = document.getElementById('previewPlaceholder');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // Inputs
+        const formatSelect = document.getElementById('formatSelect');
+        const widthInput = document.getElementById('widthInput');
+        const heightInput = document.getElementById('heightInput');
+        const scaleSelect = document.getElementById('scaleSelect');
+        const paddingInput = document.getElementById('paddingInput');
+        const transparentBg = document.getElementById('transparentBg');
+        const bgColor = document.getElementById('bgColor');
+        const fileNameInput = document.getElementById('fileName');
+
+        let originalSvgXml = null;
+        let baseW = 500, baseH = 500;
+        let aspectRatio = 1;
+
+        // --- Drag & Drop Handlers ---
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.borderColor = "#ffffff"; });
+        dropZone.addEventListener('dragleave', () => dropZone.style.borderColor = "var(--primary)");
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = "var(--primary)";
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        // --- File Processing ---
+        function handleFile(file) {
+            if (file.type !== "image/svg+xml") {
+                alert("Kripya ek valid SVG file select karein.");
+                return;
+            }
+
+            fileNameInput.value = file.name.replace('.svg', '');
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(e.target.result, "image/svg+xml");
+                originalSvgXml = xmlDoc.getElementsByTagName("svg")[0];
+
+                if (!originalSvgXml) {
+                    alert("Invalid SVG content."); return;
+                }
+
+                // Extract base dimensions
+                baseW = parseFloat(originalSvgXml.getAttribute("width")) || (originalSvgXml.viewBox.baseVal && originalSvgXml.viewBox.baseVal.width) || 500;
+                baseH = parseFloat(originalSvgXml.getAttribute("height")) || (originalSvgXml.viewBox.baseVal && originalSvgXml.viewBox.baseVal.height) || 500;
+                aspectRatio = baseW / baseH;
+
+                widthInput.value = Math.round(baseW);
+                heightInput.value = Math.round(baseH);
+
+                // Show UI
+                dropZone.style.display = 'none';
+                workspaceArea.style.display = 'block';
+                previewPlaceholder.style.display = 'none';
+                imagePreview.style.display = 'block';
+
+                renderPng();
+            };
+            reader.readAsText(file);
+        }
+
+        // --- Rendering Engine ---
+        function renderPng() {
+            if (!originalSvgXml) return;
+
+            let scale = parseFloat(scaleSelect.value);
+            let targetW = (parseInt(widthInput.value) || 500) * scale;
+            let targetH = (parseInt(heightInput.value) || 500) * scale;
+            let padding = (parseInt(paddingInput.value) || 0) * scale;
+
+            const clonedSvg = originalSvgXml.cloneNode(true);
+            clonedSvg.setAttribute("width", targetW);
+            clonedSvg.setAttribute("height", targetH);
+
+            const svgString = new XMLSerializer().serializeToString(clonedSvg);
+            const imgSrc = `data:image/svg+xml;base64,${window.btoa(unescape(encodeURIComponent(svgString)))}`;
+
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = targetW + (padding * 2);
+                canvas.height = targetH + (padding * 2);
+                const ctx = canvas.getContext('2d');
+
+                // Background Logic
+                const format = formatSelect.value;
+                if (!transparentBg.checked || format === 'image/jpeg') {
+                    ctx.fillStyle = bgColor.value;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+
+                // Draw SVG
+                ctx.drawImage(img, padding, padding, targetW, targetH);
+
+                // Export to PNG/JPG/WEBP
+                const dataUrl = canvas.toDataURL(format, 1.0);
+                imagePreview.src = dataUrl;
+                
+                // Update Download Link
+                downloadBtn.href = dataUrl;
+                const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
+                let outName = fileNameInput.value.trim() || 'converted';
+                downloadBtn.download = `${outName}.${ext}`;
+            };
+            img.src = imgSrc;
+        }
+
+        // --- Event Listeners for Live Update ---
+        widthInput.addEventListener('input', () => { heightInput.value = Math.round(widthInput.value / aspectRatio); renderPng(); });
+        heightInput.addEventListener('input', () => { widthInput.value = Math.round(heightInput.value * aspectRatio); renderPng(); });
+        
+        [paddingInput, bgColor, fileNameInput].forEach(el => el.addEventListener('input', renderPng));
+        [transparentBg, scaleSelect, formatSelect].forEach(el => el.addEventListener('change', () => {
+            if(el.id === 'formatSelect' && formatSelect.value === 'image/jpeg') {
+                transparentBg.checked = false; // JPG doesn't support transparency
+            }
+            renderPng();
+        }));
+
+        // Reset Tool
+        resetBtn.addEventListener('click', () => {
+            originalSvgXml = null;
+            fileInput.value = '';
+            dropZone.style.display = 'block';
+            workspaceArea.style.display = 'none';
+            previewPlaceholder.style.display = 'block';
+            imagePreview.style.display = 'none';
+        });
+
+    </script>
+</body>
+</html>
+
